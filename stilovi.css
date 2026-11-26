@@ -548,7 +548,7 @@ select option{
 }
 .pad-kontroler{
     margin-left: auto;
-    margin-right: 2rem;
+    margin-right: 5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -556,7 +556,7 @@ select option{
     padding: 0.9rem;
     background: rgba(255, 255, 255, 0.035);
     border-radius: 12px;
-    --pad-size: clamp(3.8rem, 9vh, 6rem);
+    --pad-size: clamp(4.18rem, 9.9vh, 6.6rem); /* 10% vece */
 }
 .pad-kontroler-naslov{
     width: auto;
