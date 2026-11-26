@@ -612,3 +612,70 @@ updatePianoOctaveKnob();
 setupKnob(document.getElementById("piano-cutoff-knob"), pianoCutoffSlider);
 setupKnob(document.getElementById("piano-decay-knob"), pianoDecaySlider);
 setupKnob(document.getElementById("piano-octave-knob"), pianoOctaveSlider);
+
+//*************     PAD KONTROLER (3x3)     ************
+
+const padSounds = {
+  kick: drumKit.kickAudio,
+  openhat: drumKit.openhatAudio,
+  snare: drumKit.snareAudio,
+  hihat: drumKit.hihatAudio,
+  clap: drumKit.clapAudio,
+  crash: drumKit.crashAudio,
+  cowbell: drumKit.cowbellAudio,
+  tom: document.querySelector(".tom-sound"),
+  perc: document.querySelector(".perc-sound"),
+};
+const drumPads = document.querySelectorAll(".drum-pad");
+const padVelocityText = document.querySelector(".pad-velocity-nbr");
+const KEYBOARD_VELOCITY = 0.8;
+
+function hitPad(pad, velocity) {
+  const source = padSounds[pad.dataset.sound];
+  // kopija zvuka, da isti pad moze da se udari vise puta zaredom bez prekidanja
+  const hit = source.cloneNode();
+  hit.volume = Math.min(1, velocity * drumKit.seqVolume);
+  hit.play();
+
+  pad.style.setProperty("--hit", velocity.toFixed(2));
+  pad.classList.add("hit");
+  padVelocityText.innerText = Math.round(velocity * 127);
+}
+
+function releasePad(pad) {
+  pad.classList.remove("hit");
+  pad.style.setProperty("--hit", 0);
+}
+
+// velocity zavisi od toga koliko blizu centra je kliknuto (centar = najjace)
+function velocityFromPointer(pad, e) {
+  const rect = pad.getBoundingClientRect();
+  const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+  const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+  const distance = Math.min(1, Math.hypot(dx, dy) / Math.SQRT2);
+  return 1 - distance * 0.7;
+}
+
+drumPads.forEach((pad) => {
+  pad.addEventListener("pointerdown", (e) => {
+    pad.setPointerCapture(e.pointerId);
+    hitPad(pad, velocityFromPointer(pad, e));
+  });
+  pad.addEventListener("pointerup", () => releasePad(pad));
+  pad.addEventListener("pointercancel", () => releasePad(pad));
+});
+
+function padForKey(key) {
+  return document.querySelector(`.drum-pad[data-key="${key}"]`);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.repeat || e.target.matches("input, select")) return;
+  const pad = padForKey(e.key);
+  if (pad) hitPad(pad, KEYBOARD_VELOCITY);
+});
+
+document.addEventListener("keyup", (e) => {
+  const pad = padForKey(e.key);
+  if (pad) releasePad(pad);
+});

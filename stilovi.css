@@ -537,3 +537,81 @@ select option{
     width:42px;
     height:42px;
 }
+
+/* ---- Pad kontroler (3x3, kao MPC) ---- */
+
+.upper-section{
+    column-gap: 13rem; /* mesto za bas tockice koji vire desno od sekvencera */
+}
+.sekvencer{
+    flex: 0 1 1000px;
+}
+.pad-kontroler{
+    margin-left: auto;
+    margin-right: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem;
+    background: rgba(255, 255, 255, 0.035);
+    border-radius: 12px;
+    --pad-size: clamp(3.8rem, 9vh, 6rem);
+}
+.pad-kontroler-naslov{
+    width: auto;
+    letter-spacing: 0.1em;
+}
+.drum-pads{
+    display: grid;
+    grid-template-columns: repeat(3, var(--pad-size));
+    grid-template-rows: repeat(3, var(--pad-size));
+    gap: 0.6rem;
+}
+.drum-pad{
+    --pad-color: 255, 255, 255;
+    --hit: 0;
+    position: relative;
+    border-radius: 8px;
+    border: 2px solid rgba(var(--pad-color), 0.55);
+    background:
+        radial-gradient(circle, rgba(var(--pad-color), calc(var(--hit) * 0.9)) 0%, rgba(var(--pad-color), calc(var(--hit) * 0.35)) 100%),
+        linear-gradient(160deg, rgb(48, 48, 58), rgb(26, 26, 32));
+    box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.6),
+        inset 0 1px 2px rgba(255, 255, 255, 0.1),
+        0 0 calc(var(--hit) * 22px) rgba(var(--pad-color), calc(var(--hit) * 0.8));
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    transition: background 0.25s ease-out, box-shadow 0.25s ease-out, transform 0.05s ease;
+}
+.drum-pad:hover{
+    border-color: rgba(var(--pad-color), 0.9);
+}
+.drum-pad.hit{
+    transform: scale(0.95);
+    transition: none;
+}
+.drum-pad-ime{
+    position: absolute;
+    left: 0.4rem;
+    bottom: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.75);
+    pointer-events: none;
+}
+.drum-pad-taster{
+    position: absolute;
+    right: 0.4rem;
+    top: 0.25rem;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+}
+.pad-velocity{
+    font-size: 0.85rem;
+    color: rgba(207, 207, 207, 0.8);
+    letter-spacing: 0.05em;
+}
