@@ -610,6 +610,35 @@ select option{
     color: rgba(255, 255, 255, 0.35);
     pointer-events: none;
 }
+.pad-kontroler-header{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.pad-banks{
+    display: flex;
+    gap: 0.4rem;
+}
+.bank-btn{
+    width: 2.2rem;
+    height: 1.7rem;
+    border: none;
+    border-radius: 5px;
+    background-color: rgb(43, 43, 54);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.bank-btn:hover{
+    background-color: rgb(103, 103, 116);
+}
+.bank-btn.active{
+    background-color: rgb(207, 207, 207);
+    color: rgb(20, 20, 26);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
 .pad-velocity{
     font-size: 0.85rem;
     color: rgba(207, 207, 207, 0.8);

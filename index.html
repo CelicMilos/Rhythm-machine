@@ -365,7 +365,14 @@
         </div>
       </div>
       <div class="pad-kontroler">
-        <h1 class="pad-kontroler-naslov">Pads</h1>
+        <div class="pad-kontroler-header">
+          <h1 class="pad-kontroler-naslov">Pads</h1>
+          <div class="pad-banks">
+            <button class="bank-btn active" data-bank="A" title="Drums">A</button>
+            <button class="bank-btn" data-bank="B" title="Perc">B</button>
+            <button class="bank-btn" data-bank="C" title="FX">C</button>
+          </div>
+        </div>
         <div class="drum-pads">
           <div class="drum-pad" data-sound="crash" data-key="7" style="--pad-color: 103, 224, 224">
             <span class="drum-pad-ime">Crash</span><span class="drum-pad-taster">7</span>
@@ -570,6 +577,11 @@
       integrity="sha256-KzZiKy0DWYsnwMF+X1DvQngQ2/FxF7MF3Ff72XcpuPs="
       crossorigin="anonymous"
     ></script>
+    <!-- komponente (samo definisu init funkcije) -->
+    <script src="sekvencer.js"></script>
+    <script src="instrumenti.js"></script>
+    <script src="padSekcija.js"></script>
+    <!-- glavni fajl: zajednicke stvari + pokretanje komponenti, mora biti poslednji -->
     <script src="app.js"></script>
   </body>
 </html>
