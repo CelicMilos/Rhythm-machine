@@ -90,12 +90,84 @@ function initPadSekcija(drumKit) {
     hit.volume = Math.min(1, velocity * drumKit.seqVolume);
     hit.play();
 
+    // u Record modu udarac se upisuje i u sekvencer
+    drumKit.recordHit(pad.dataset.sound);
+
     pad.style.setProperty("--hit", velocity.toFixed(2));
     pad.classList.add("hit");
     padVelocityText.innerText = Math.round(velocity * 127);
   }
 
+  // ---- Note Repeat ----
+  // Dok se pad drzi, ponavlja se u tempu sekvencera.
+  // Jedan korak sekvencera = 1/4 nota, pa je 1/8 dva udarca po koraku, 1/16 cetiri.
+
+  const noteRepeatBtn = document.querySelector(".nr-btn");
+  const noteRepeatRateBtns = document.querySelectorAll(".nr-rate");
+  let noteRepeatOn = false;
+  let repeatsPerStep = 2; // 1/8
+  const repeatTimers = new Map(); // pad -> setTimeout id
+
+  function repeatIntervalMs() {
+    return ((60 / drumKit.bpm) * 1000) / repeatsPerStep;
+  }
+
+  function scheduleRepeat(pad, velocity) {
+    const sub = repeatIntervalMs();
+    let delay = sub;
+    // dok sekvencer svira, ponavljanja se poravnavaju sa njegovim koracima
+    if (drumKit.isPlaying && drumKit.lastStepTime !== null) {
+      const sinceStep = performance.now() - drumKit.lastStepTime;
+      delay = Math.ceil(sinceStep / sub) * sub - sinceStep;
+      // tajmeri malo kasne, pa bez ovoga dva udarca mogu da padnu skoro zajedno
+      if (delay < sub * 0.5) delay += sub;
+    }
+    const timer = setTimeout(() => {
+      hitPad(pad, velocity);
+      // kratak blesak pri svakom ponavljanju
+      setTimeout(() => {
+        if (repeatTimers.has(pad)) pad.style.setProperty("--hit", (velocity * 0.35).toFixed(2));
+      }, 70);
+      scheduleRepeat(pad, velocity);
+    }, delay);
+    repeatTimers.set(pad, timer);
+  }
+
+  function stopRepeat(pad) {
+    clearTimeout(repeatTimers.get(pad));
+    repeatTimers.delete(pad);
+  }
+
+  function stopAllRepeats() {
+    [...repeatTimers.keys()].forEach(stopRepeat);
+  }
+
+  noteRepeatBtn.addEventListener("click", () => {
+    noteRepeatOn = !noteRepeatOn;
+    noteRepeatBtn.classList.toggle("active", noteRepeatOn);
+    if (!noteRepeatOn) stopAllRepeats();
+  });
+
+  noteRepeatRateBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      repeatsPerStep = Number(btn.dataset.div);
+      noteRepeatRateBtns.forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  // ako prozor izgubi fokus dok se drzi taster, keyup nikad ne stigne
+  window.addEventListener("blur", () => {
+    stopAllRepeats();
+    drumPads.forEach(releasePad);
+  });
+
+  function pressPad(pad, velocity) {
+    hitPad(pad, velocity);
+    if (noteRepeatOn && !repeatTimers.has(pad)) scheduleRepeat(pad, velocity);
+  }
+
   function releasePad(pad) {
+    stopRepeat(pad);
     pad.classList.remove("hit");
     pad.style.setProperty("--hit", 0);
   }
@@ -112,7 +184,7 @@ function initPadSekcija(drumKit) {
   drumPads.forEach((pad) => {
     pad.addEventListener("pointerdown", (e) => {
       pad.setPointerCapture(e.pointerId);
-      hitPad(pad, velocityFromPointer(pad, e));
+      pressPad(pad, velocityFromPointer(pad, e));
     });
     pad.addEventListener("pointerup", () => releasePad(pad));
     pad.addEventListener("pointercancel", () => releasePad(pad));
@@ -125,7 +197,7 @@ function initPadSekcija(drumKit) {
   document.addEventListener("keydown", (e) => {
     if (e.repeat || e.target.matches("input, select")) return;
     const pad = padForKey(e.key);
-    if (pad) hitPad(pad, KEYBOARD_VELOCITY);
+    if (pad) pressPad(pad, KEYBOARD_VELOCITY);
   });
 
   document.addEventListener("keyup", (e) => {

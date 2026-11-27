@@ -1,6 +1,9 @@
 //*************     SEKVENCER (bubnjevi + bas traka)     ************
 
 function initSekvencer() {
+  // trake bubnjeva u koje pad sekcija moze da snima (Record mod)
+  const RECORDABLE_TRACKS = ["kick", "openhat", "snare", "hihat", "clap", "crash", "cowbell"];
+
   class Drumkit {
     constructor() {
       this.pads = document.querySelectorAll(".pad");
@@ -24,6 +27,9 @@ function initSekvencer() {
       this.muteBtns = document.querySelectorAll(".mute");
       this.tempoSlider = document.querySelector(".tempo-slider");
       this.resetBtn = document.querySelector(".reset");
+      this.recBtn = document.querySelector(".rec");
+      this.isRecording = false;
+      this.lastStepTime = null; // kada je odsviran poslednji korak (za Record)
       this.seqVolume = 1;
       this.audioByTrack = {
         0: this.kickAudio,
@@ -41,10 +47,17 @@ function initSekvencer() {
 
     repeat() {
       let step = this.index % 8;
+      this.lastStepTime = performance.now();
       const activeBars = document.querySelectorAll(`.b${step}`);
       //ponavljanje padova
       activeBars.forEach((bar) => {
         bar.style.animation = `playTrack 0.2s alternate ease-in-out 2`;
+        // korak je upravo snimljen malo pre vremena i vec se cuo sa pada,
+        // pa se ovaj put preskace da ne bi zvucao dva puta
+        if (bar.dataset.skipOnce) {
+          delete bar.dataset.skipOnce;
+          return;
+        }
         //dodavanje zvuka
         if (bar.classList.contains("active")) {
           if (bar.classList.contains("kick-pad")) {
@@ -91,7 +104,48 @@ function initSekvencer() {
       } else {
         clearInterval(this.isPlaying);
         this.isPlaying = null;
+        this.lastStepTime = null;
+        this.setRecording(false);
       }
+    }
+    setRecording(on) {
+      this.isRecording = on;
+      this.recBtn.classList.toggle("active", on);
+    }
+    toggleRecording() {
+      if (this.isRecording) {
+        this.setRecording(false);
+        return;
+      }
+      this.setRecording(true);
+      // snimanje ima smisla samo dok sekvencer svira, pa ga REC sam pokrece
+      if (!this.isPlaying) {
+        this.updateBtn();
+        this.start();
+      }
+    }
+    // Upisuje udarac sa pada u najblizi korak sekvencera (kvantizacija).
+    // track je ime trake: "kick", "snare"... Zvukovi bez trake se ne snimaju.
+    recordHit(track) {
+      if (!this.isRecording || !this.isPlaying) return;
+      if (!RECORDABLE_TRACKS.includes(track)) return;
+
+      const interval = (60 / this.bpm) * 1000;
+      const nextStep = this.index % 8;
+      const sinceLastStep =
+        this.lastStepTime === null ? Infinity : performance.now() - this.lastStepTime;
+
+      let step = nextStep;
+      let early = true;
+      if (sinceLastStep < interval / 2) {
+        // udarac je blize koraku koji je upravo odsviran
+        step = (nextStep + 7) % 8;
+        early = false;
+      }
+
+      const pad = document.querySelector(`.${track}-pad.b${step}`);
+      pad.classList.add("active");
+      if (early) pad.dataset.skipOnce = "1";
     }
     updateBtn() {
       if (!this.isPlaying) {
@@ -161,6 +215,8 @@ function initSekvencer() {
       // 1. Zaustavi loop
       clearInterval(this.isPlaying);
       this.isPlaying = null;
+      this.lastStepTime = null;
+      this.setRecording(false);
 
       //Reset tempo
 
@@ -174,6 +230,7 @@ function initSekvencer() {
       // 3. Ukloni sve active padove i animacije
       this.pads.forEach((pad) => {
         pad.classList.remove("active", "accent");
+        delete pad.dataset.skipOnce;
         pad.style.animation = "none";
       });
 
@@ -233,6 +290,10 @@ function initSekvencer() {
 
   drumKit.resetBtn.addEventListener("click", () => {
     drumKit.reset();
+  });
+
+  drumKit.recBtn.addEventListener("click", () => {
+    drumKit.toggleRecording();
   });
 
   const sekvencerVolumeSlider = document.querySelector(".sekvencer-volume-slider");

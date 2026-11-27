@@ -226,14 +226,14 @@
           </div>
           <div class="bass-tooltip">Double click for higher tone</div>
           <div class="bass-steps">
-            <div class="pad bass-pad active b0" data-note="C2">C2</div>
-            <div class="pad bass-pad active b1" data-note="C2">C2</div>
-            <div class="pad bass-pad active b2" data-note="C2">C2</div>
-            <div class="pad bass-pad active b3" data-note="C2">C2</div>
-            <div class="pad bass-pad active b4" data-note="C2">C2</div>
-            <div class="pad bass-pad active b5" data-note="C2">C2</div>
-            <div class="pad bass-pad active b6" data-note="C2">C2</div>
-            <div class="pad bass-pad active b7" data-note="C2">C2</div>
+            <div class="pad bass-pad b0" data-note="C2">C2</div>
+            <div class="pad bass-pad b1" data-note="C2">C2</div>
+            <div class="pad bass-pad b2" data-note="C2">C2</div>
+            <div class="pad bass-pad b3" data-note="C2">C2</div>
+            <div class="pad bass-pad b4" data-note="C2">C2</div>
+            <div class="pad bass-pad b5" data-note="C2">C2</div>
+            <div class="pad bass-pad b6" data-note="C2">C2</div>
+            <div class="pad bass-pad b7" data-note="C2">C2</div>
           </div>
           <div class="bass-knobs">
             <div class="bass-knob-col">
@@ -321,6 +321,7 @@
         </div>
         <div class="controles">
           <button class="play">PLAY</button>
+          <button class="rec" title="Snimanje sa padova u sekvencer">REC</button>
           <button class="reset">RESET</button>
         </div>
         <div class="sekvencer-controls-row">
@@ -402,7 +403,16 @@
             <span class="drum-pad-ime">Tom</span><span class="drum-pad-taster">3</span>
           </div>
         </div>
-        <p class="pad-velocity">Velocity: <span class="pad-velocity-nbr">-</span></p>      </div>
+        <div class="note-repeat">
+          <button class="nr-btn" title="Dok drzis pad, ponavlja se u tempu sekvencera">Note Repeat</button>
+          <div class="nr-rates">
+            <button class="nr-rate" data-div="1">1/4</button>
+            <button class="nr-rate active" data-div="2">1/8</button>
+            <button class="nr-rate" data-div="4">1/16</button>
+          </div>
+        </div>
+        <p class="pad-velocity">Velocity: <span class="pad-velocity-nbr">-</span></p>
+      </div>
       <audio class="kick-sound" src="./zvukovi/kick-classic.wav"></audio>
       <audio class="hihat-sound" src="./zvukovi/hihat-electro.wav"></audio>
       <audio class="snare-sound" src="./zvukovi/snare-electro.wav"></audio>

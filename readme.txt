@@ -94,6 +94,28 @@ povezuje broj trake (data-track na mute dugmetu) sa tim elementom.
 
   reset()          zaustavlja sve, vraca tempo na 150, index na 0,
                    gasi sve padove (i akcente na basu) i zaustavlja zvukove.
+                   Gasi i REC.
+
+Record mod (snimanje sa padova u sekvencer):
+
+  toggleRecording()  dugme REC. Ukljucuje/iskljucuje snimanje. Ako
+                     sekvencer ne svira, REC ga sam pokrece.
+                     STOP i RESET uvek gase REC.
+
+  recordHit(track)   poziva je pad sekcija pri svakom udarcu. Ako je REC
+                     ukljucen i sekvencer svira, ukljucuje pad na traci
+                     track ("kick", "snare"...) u NAJBLIZEM koraku:
+                       - lastStepTime pamti kad je odsviran poslednji korak
+                       - ako je od tada proslo manje od pola koraka,
+                         udarac ide u taj (upravo odsviran) korak
+                       - inace ide u sledeci korak
+                     Snimaju se samo trake iz RECORDABLE_TRACKS (7 traka
+                     bubnjeva). Tom, Perc i banke B i C nemaju traku u
+                     sekvenceru, pa se samo cuju, ne snimaju se.
+
+  skipOnce           kad udarac ode u SLEDECI korak, taj zvuk se vec cuo
+                     sa pada. Zato pad dobija data-skip-once, i repeat()
+                     ga taj jedan put preskoci, da se ne bi cuo dvaput.
 
 Posle klase se kace dogadjaji na padove, PLAY, RESET, selecte, mute
 dugmad i tempo slajder. Volume tockic sekvencera (0-100, pocetno 50)
@@ -234,6 +256,8 @@ MIDI pad kontroleru.
       - pad zasvetli (CSS promenljiva --hit = velocity) i malo se
         smanji (klasa "hit")
       - ispisuje velocity kao MIDI vrednost (0-127)
+      - zove drumKit.recordHit(), pa se u Record modu udarac upisuje
+        u sekvencer (vidi sekvencer.js, Record mod)
 
   releasePad(pad)    gasi svetlo pada kad se pusti mis ili taster.
 
@@ -252,8 +276,43 @@ MIDI pad kontroleru.
                 pad sa istim data-key. Velocity je fiksna 0.8 (= 102).
                 Tasteri se ignorisu dok je fokus u input ili select polju.
 
+  pressPad(pad, velocity)
+      Pritisak na pad (mis, prst ili taster): zove hitPad, i ako je
+      Note Repeat ukljucen, pokrece ponavljanje.
+  releasePad(pad)
+      Pustanje pada: zaustavlja ponavljanje i gasi svetlo.
+
   Napomena: mute dugmad sekvencera ne utisavaju padove, padovi su za
   sviranje uzivo.
+
+3.3 Note Repeat
+
+Dok je Note Repeat ukljucen, pad koji drzis se ponavlja u tempu
+sekvencera. Jedan korak sekvencera je 1/4 nota, pa:
+    1/4   = 1 udarac po koraku
+    1/8   = 2 udarca po koraku (pocetno)
+    1/16  = 4 udarca po koraku
+
+  repeatIntervalMs()   razmak izmedju ponavljanja:
+                       (60 / bpm) * 1000 / repeatsPerStep
+
+  scheduleRepeat(pad, velocity)
+      Zakazuje sledece ponavljanje (setTimeout), a ono zakazuje sledece,
+      sve dok se pad ne pusti. Svi udarci imaju istu velocity kao prvi.
+      Dok sekvencer svira, ponavljanja se poravnavaju sa njegovim
+      koracima (preko drumKit.lastStepTime), pa se slazu sa ritmom.
+      Ako bi sledece ponavljanje palo za manje od pola razmaka, pomera
+      se za ceo razmak, da dva udarca ne padnu skoro zajedno.
+
+  repeatTimers        mapa pad -> tajmer, da se zna koji pad se ponavlja
+                      i da se ponavljanje moze zaustaviti.
+  stopRepeat(pad), stopAllRepeats()
+                      zaustavljaju ponavljanje. Sve se zaustavlja i kad se
+                      Note Repeat iskljuci, i kad prozor izgubi fokus
+                      (tada keyup nikad ne stigne, pa bi pad svirao zauvek).
+
+  Uz REC, svako ponavljanje se upisuje u sekvencer, pa drzanjem
+  hihat pada brzo popunis celu traku.
 
 
 4. KAKO DODATI NESTO NOVO

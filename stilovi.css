@@ -245,6 +245,40 @@ select option{
     background-color: rgb(103, 103, 116);
 }
 
+.rec {
+    width: 8rem;
+    height: 2.4rem;
+    border-radius: 10px;
+    color: white;
+    background-color: rgb(52, 52, 58);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.rec::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background-color: rgb(220, 60, 60);
+    vertical-align: 0.05rem;
+}
+.rec:hover {
+    background-color: rgb(103, 103, 116);
+}
+.rec.active {
+    background-color: rgb(190, 40, 40);
+    animation: recPulse 1s ease-in-out infinite;
+}
+.rec.active::before {
+    background-color: white;
+}
+@keyframes recPulse {
+    50% { box-shadow: 0 0 14px rgba(255, 60, 60, 0.8); }
+}
+
  @keyframes playTrack{
      from{
         transform:scaleY(1);
@@ -638,6 +672,48 @@ select option{
     background-color: rgb(207, 207, 207);
     color: rgb(20, 20, 26);
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
+.note-repeat{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.nr-rates{
+    display: flex;
+    gap: 0.3rem;
+}
+.nr-btn,
+.nr-rate{
+    height: 1.7rem;
+    border: none;
+    border-radius: 5px;
+    background-color: rgb(43, 43, 54);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.nr-btn{
+    padding: 0 0.6rem;
+}
+.nr-rate{
+    width: 2.4rem;
+    font-size: 0.75rem;
+}
+.nr-btn:hover,
+.nr-rate:hover{
+    background-color: rgb(103, 103, 116);
+}
+.nr-rate.active{
+    background-color: rgb(207, 207, 207);
+    color: rgb(20, 20, 26);
+}
+.nr-btn.active{
+    background-color: rgb(255, 176, 96);
+    color: rgb(20, 20, 26);
+    box-shadow: 0 0 10px rgba(255, 176, 96, 0.5);
 }
 .pad-velocity{
     font-size: 0.85rem;
